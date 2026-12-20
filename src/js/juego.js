@@ -1,3 +1,5 @@
+import { barajar, limpiarNombre } from './baraja';
+
 export default function nuevoJuego() {
     let puntosTemp=0,puntosJugador,puntosComputadora, nombre_jugador;
     let statistics=[0,0,0,0,];
@@ -21,17 +23,11 @@ export default function nuevoJuego() {
     }
     crearDeck();
     const crearDeckRandom=()=>{
-        for (let index = 1; index <= 52; index++) {
-            const n=Math.round((Math.random()*103)/2);
-            if (deck[n]){
-                ordenDeck.push(deck[n]);
-                deck.splice(n,1)
-            }else{
-            const n2=Math.round((deck.length-1)/2)
-            ordenDeck.push(deck[n2]);
-            deck.splice(n2,1)
-            }            
-        }
+        // Antes se elegía un índice entre 0 y 52 y, si no existía, se tomaba
+        // la carta de en medio: el orden salía cargado (la primera y la última
+        // carta salían la mitad de veces y el final del mazo casi en orden).
+        ordenDeck=barajar(deck);
+        deck=[];
         return ordenDeck;
     }
     crearDeckRandom();
@@ -258,10 +254,11 @@ export default function nuevoJuego() {
     
     }),
     bntNombreJugador.addEventListener('click', ()=>{
-        nombre_jugador = prompt ('Introduzca su nombre');  
-        if(nombre_jugador.length>16){
-            nombre_jugador=nombre_jugador.substring(0,16);
-        }
+        // Cancelar el prompt devolvía null y .length tronaba; un nombre vacío
+        // dejaba el marcador sin nombre. En ambos casos se queda el que había.
+        const nuevo = limpiarNombre(prompt('Introduzca su nombre'));
+        if (nuevo === null) return;
+        nombre_jugador = nuevo;
 
         statistics[4]=nombre_jugador;
         guardarLocalStorage();
